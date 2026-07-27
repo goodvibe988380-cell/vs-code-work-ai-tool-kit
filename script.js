@@ -22,37 +22,64 @@ function initializeApp() {
     setupTypingEffect();
     setupBootSequenceRemoval();
     setupPremiumMotionSystem();
+    setupFavoriteButtons();
+    setupToolFilters();
 }
 
 // ========== NAVIGATION SCROLL EFFECT ==========
 function setupNavigation() {
-    const navbar = document.querySelector('.navbar');
-    const navLinks = document.querySelectorAll('.nav-links a');
-    
-    // Add scroll effect to navbar
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 100) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-    });
-    
-    // Smooth scroll for navigation links
-    navLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const targetId = link.getAttribute('href');
-            const targetSection = document.querySelector(targetId);
-            
-            if (targetSection) {
-                targetSection.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
+    const navLinks = document.querySelectorAll('.side-nav a[href^="#"]');
+    if (!navLinks.length) return;
+
+    const setActiveState = (id) => {
+        navLinks.forEach((link) => {
+            const isActive = link.getAttribute('href') === `#${id}`;
+            link.classList.toggle('active', isActive);
+
+            if (isActive) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
             }
         });
+    };
+
+    navLinks.forEach((link) => {
+        link.addEventListener('click', (event) => {
+            const targetId = link.getAttribute('href');
+            const targetSection = document.querySelector(targetId);
+
+            if (!targetSection) return;
+
+            event.preventDefault();
+            targetSection.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+            history.replaceState(null, '', targetId);
+            setActiveState(targetSection.id);
+        });
     });
+
+    const sections = Array.from(document.querySelectorAll('main section[id], main [id]'))
+        .filter((section) => section.id && section.id !== 'main-content');
+
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+        const visibleEntry = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+        if (visibleEntry) {
+            setActiveState(visibleEntry.target.id);
+        }
+    }, {
+        threshold: [0.2, 0.4, 0.6]
+    });
+
+    sections.forEach((section) => observer.observe(section));
+    setActiveState('home');
 }
 
 // ========== SCROLL ANIMATIONS ==========
@@ -79,15 +106,72 @@ function setupScrollAnimations() {
 // ========== CATEGORY CARD INTERACTIONS ==========
 function setupCategoryCards() {
     const categoryCards = document.querySelectorAll('.category-card');
-    
+    let openCategoryCard = null;
+    let closeTimer = null;
+
+    const closeOpenCategory = () => {
+        if (!openCategoryCard) return;
+        const openContainer = openCategoryCard.querySelector('.tools-container');
+        if (openContainer) {
+            openContainer.classList.remove('expanded');
+        }
+        openCategoryCard = null;
+    };
+
+    const resetAutoClose = () => {
+        if (closeTimer) clearTimeout(closeTimer);
+        if (!openCategoryCard) return;
+        closeTimer = setTimeout(() => {
+            closeOpenCategory();
+        }, 20000);
+    };
+
+    const handleOutsideClick = (event) => {
+        if (!openCategoryCard) return;
+        const clickedInsideCategory = event.target.closest('.category-card');
+        if (!clickedInsideCategory) {
+            closeOpenCategory();
+        }
+    };
+
+    document.addEventListener('click', handleOutsideClick);
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && openCategoryCard) {
+            closeOpenCategory();
+        }
+    });
+
     categoryCards.forEach((card, index) => {
-        // Add staggered animation delay
         card.style.animationDelay = `${index * 0.1}s`;
         card.style.setProperty('--stagger', `${index * 110}ms`);
-        
-        // Click to expand/collapse
+
         card.addEventListener('click', (event) => {
-            toggleCategoryTools(card, event);
+            const toolsContainer = card.querySelector('.tools-container');
+
+            if (event.target.closest('.tool-card .tool-link, .tool-card .favorite-pill')) {
+                closeOpenCategory();
+                return;
+            }
+
+            if (openCategoryCard && openCategoryCard !== card) {
+                closeOpenCategory();
+            }
+
+            if (!toolsContainer) {
+                createToolsForCategory(card);
+            } else {
+                toolsContainer.classList.toggle('expanded');
+            }
+
+            openCategoryCard = card;
+            resetAutoClose();
+            createRipple(card, event);
+        });
+
+        card.addEventListener('pointerenter', () => {
+            if (openCategoryCard && openCategoryCard !== card) {
+                closeOpenCategory();
+            }
         });
     });
 }
@@ -95,16 +179,13 @@ function setupCategoryCards() {
 // ========== EXPAND/COLLAPSE CATEGORY TOOLS ==========
 function toggleCategoryTools(card, event) {
     const toolsContainer = card.querySelector('.tools-container');
-    
+
     if (!toolsContainer) {
-        // First time expanding - create tools dynamically
         createToolsForCategory(card);
     } else {
-        // Toggle existing container
         toolsContainer.classList.toggle('expanded');
     }
-    
-    // Add ripple effect
+
     createRipple(card, event);
 }
 
@@ -117,25 +198,38 @@ function createToolsForCategory(card) {
     const toolsData = tools.filter(tool =>
         normalizeCategory(tool.category) === normalizeCategory(selectedCategory)
     );
-    
+
     const toolsContainer = document.createElement('div');
     toolsContainer.className = 'tools-container expanded';
-    
+
     toolsData.forEach(tool => {
         const toolCard = document.createElement('div');
         toolCard.className = 'tool-card';
+        const logo = getToolLogo(tool.name);
+        const initials = getFallbackInitials(tool.name);
         toolCard.innerHTML = `
-            <h4>${tool.name}</h4>
-            <p>${tool.description}</p>
-            <a href="${tool.link}" class="tool-link" target="_blank" onclick="event.stopPropagation()">
-                Open Tool →
-            </a>
+            <div class="tool-card-top">
+                <div class="tool-logo-wrap">
+                    <img class="tool-logo" src="${logo}" alt="${tool.name} logo" onerror="this.classList.add('is-hidden'); this.parentElement.querySelector('.tool-logo-fallback').classList.add('is-visible');">
+                    <span class="tool-logo-fallback ${logo ? '' : 'is-visible'}">${initials}</span>
+                </div>
+                <div>
+                    <h4>${tool.name}</h4>
+                    <p>${tool.description}</p>
+                </div>
+            </div>
+            <div class="tool-card-actions">
+                <span class="favorite-pill" role="button" tabindex="0" aria-label="Favorite ${tool.name}">♡</span>
+                <a href="${tool.link}" class="tool-link" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+                    Visit website →
+                </a>
+            </div>
         `;
         toolsContainer.appendChild(toolCard);
     });
-    
+
     card.appendChild(toolsContainer);
-    
+
     // Simple fade-in for tool cards
     setTimeout(() => {
         toolsContainer.querySelectorAll('.tool-card').forEach((tool) => {
@@ -146,9 +240,50 @@ function createToolsForCategory(card) {
     }, 10);
 }
 
+// ========== TOOL LOGOS ==========
+function getToolLogo(toolName) {
+    const normalized = normalizeCategory(toolName);
+    const logoMap = {
+        chatgpt: 'https://cdn.simpleicons.org/openai/ffffff',
+        claude: 'https://cdn.simpleicons.org/anthropic/ffffff',
+        gemini: 'https://cdn.simpleicons.org/google/ffffff',
+        midjourney: 'https://cdn.simpleicons.org/midjourney/ffffff',
+        cursor: 'https://cdn.simpleicons.org/cursor/ffffff',
+        runway: 'https://cdn.simpleicons.org/runway/ffffff',
+        perplexity: 'https://cdn.simpleicons.org/perplexity/ffffff',
+        githubcopilot: 'https://cdn.simpleicons.org/github/ffffff',
+        github: 'https://cdn.simpleicons.org/github/ffffff',
+        copilot: 'https://cdn.simpleicons.org/github/ffffff',
+        notion: 'https://cdn.simpleicons.org/notion/ffffff',
+        elevenlabs: 'https://cdn.simpleicons.org/elevenlabs/ffffff',
+        suno: 'https://cdn.simpleicons.org/suno/ffffff',
+        replicate: 'https://cdn.simpleicons.org/replicate/ffffff',
+        stabilityai: 'https://cdn.simpleicons.org/stabilityai/ffffff',
+        canva: 'https://cdn.simpleicons.org/canva/ffffff',
+        adobefirefly: 'https://cdn.simpleicons.org/adobe/ffffff',
+        openrouter: 'https://cdn.simpleicons.org/openrouter/ffffff',
+        groq: 'https://cdn.simpleicons.org/groq/ffffff'
+    };
+
+    return logoMap[normalized] || null;
+}
+
+function getFallbackInitials(toolName) {
+    return String(toolName || '')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0] || '')
+        .join('')
+        .toUpperCase() || 'AI';
+}
+
 // HELPER FUNCTION
 function normalizeCategory(category) {
-    return String(category || '').trim().toLowerCase();
+    return String(category || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '');
 }
 
 // FIXED CATEGORY COUNT LOGIC
@@ -503,19 +638,155 @@ function createParticles() {
 }
 
 // ========== SEARCH FUNCTIONALITY ==========
+function setupFavoriteButtons() {
+    document.addEventListener('click', (event) => {
+        const favorite = event.target.closest('.favorite-pill');
+        if (!favorite) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        favorite.classList.toggle('is-favorited');
+        favorite.setAttribute('aria-pressed', favorite.classList.contains('is-favorited'));
+        favorite.textContent = favorite.classList.contains('is-favorited') ? '♥' : '♡';
+    });
+}
+
+function setupToolFilters() {
+    const filterContainer = document.querySelector('.filter-tabs');
+    const toolList = document.querySelector('.tool-list');
+    if (!filterContainer || !toolList) return;
+
+    const buttons = Array.from(filterContainer.querySelectorAll('button'));
+    const tools = getTopToolsData();
+    let currentFilter = 'All';
+
+    const renderTools = () => {
+        const visibleTools = tools.filter((tool) => {
+            if (currentFilter === 'All') return true;
+            if (currentFilter === 'Free') return tool.tier === 'Free';
+            if (currentFilter === 'Paid') return tool.tier === 'Paid';
+            if (currentFilter === 'Open Source') return tool.isOpenSource;
+            if (currentFilter === 'New') return tool.isNew;
+            return true;
+        });
+
+        toolList.innerHTML = visibleTools.map((tool) => {
+            const logo = getToolLogo(tool.name);
+            const initials = getFallbackInitials(tool.name);
+            const slug = slugify(tool.name);
+            return `
+                <a class="tool-list-item" href="${tool.link}" target="_blank" rel="noopener noreferrer" data-tool-slug="${slug}">
+                    <div class="tool-card-top">
+                        <div class="tool-logo-wrap">
+                            <img class="tool-logo" src="${logo || ''}" alt="${tool.name} logo" onerror="this.classList.add('is-hidden'); this.parentElement.querySelector('.tool-logo-fallback').classList.add('is-visible');">
+                            <span class="tool-logo-fallback ${logo ? '' : 'is-visible'}">${initials}</span>
+                        </div>
+                        <div>
+                            <b>${tool.name}</b>
+                            <span>${tool.category}</span>
+                        </div>
+                    </div>
+                    <div class="tool-list-meta">
+                        <span class="tool-pill">${tool.tier}</span>
+                        <span class="favorite-pill" role="button" tabindex="0" aria-label="Favorite ${tool.name}">♡</span>
+                        <em>${tool.score}</em>
+                    </div>
+                </a>
+            `;
+        }).join('');
+    };
+
+    buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+            currentFilter = button.textContent.trim();
+            buttons.forEach((btn) => btn.classList.toggle('active', btn === button));
+            renderTools();
+        });
+    });
+
+    renderTools();
+}
+
+function slugify(value) {
+    return String(value || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+}
+
+function showToolSpotlight(tool) {
+    const spotlight = document.getElementById('tool-spotlight');
+    if (!spotlight) return;
+
+    const logo = getToolLogo(tool.name);
+    const initials = getFallbackInitials(tool.name);
+    const slug = slugify(tool.name);
+
+    spotlight.innerHTML = `
+        <div class="tool-spotlight-card">
+            <div class="tool-card-top">
+                <div class="tool-logo-wrap">
+                    <img class="tool-logo" src="${logo || ''}" alt="${tool.name} logo" onerror="this.classList.add('is-hidden'); this.parentElement.querySelector('.tool-logo-fallback').classList.add('is-visible');">
+                    <span class="tool-logo-fallback ${logo ? '' : 'is-visible'}">${initials}</span>
+                </div>
+                <div>
+                    <h3>${tool.name}</h3>
+                    <p>${tool.description}</p>
+                </div>
+            </div>
+            <div class="tool-spotlight-meta">
+                <span>${tool.category}</span>
+                <span>${tool.tier || 'Featured'}</span>
+                <a href="${tool.link}" target="_blank" rel="noopener noreferrer">Open tool website →</a>
+            </div>
+        </div>
+    `;
+    spotlight.hidden = false;
+    spotlight.classList.add('is-visible');
+
+    document.querySelectorAll('.tool-list-item').forEach((item) => {
+        item.classList.toggle('is-highlighted', item.dataset.toolSlug === slug);
+    });
+
+    document.getElementById('top-tools')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function getTopToolsData() {
+    return [
+        { name: 'ChatGPT', category: 'AI Chatbot', tier: 'Free', score: '98', link: 'https://chatgpt.com', isOpenSource: false, isNew: false },
+        { name: 'Midjourney', category: 'Image Generator', tier: 'Paid', score: '96', link: 'https://www.midjourney.com', isOpenSource: false, isNew: false },
+        { name: 'Cursor', category: 'Code Editor', tier: 'Free', score: '94', link: 'https://cursor.com', isOpenSource: false, isNew: true },
+        { name: 'Runway', category: 'Video Editor', tier: 'Paid', score: '92', link: 'https://runwayml.com', isOpenSource: false, isNew: false },
+        { name: 'Perplexity', category: 'Research', tier: 'Free', score: '91', link: 'https://www.perplexity.ai', isOpenSource: false, isNew: false },
+        { name: 'GitHub Copilot', category: 'Code Assistant', tier: 'Paid', score: '90', link: 'https://github.com/features/copilot', isOpenSource: false, isNew: true },
+        { name: 'Stable Diffusion', category: 'Image Generation', tier: 'Open Source', score: '89', link: 'https://stablediffusionweb.com', isOpenSource: true, isNew: false },
+        { name: 'Llama 3.3', category: 'Open Models', tier: 'Open Source', score: '88', link: 'https://ai.meta.com/llama/', isOpenSource: true, isNew: false }
+    ];
+}
+
 function setupSearchFunctionality() {
     const searchBtn = document.querySelector('.search-btn');
     const globalSearch = document.querySelector('.global-search input');
     const searchInput = document.querySelector('.search-input');
     const searchOverlay = document.querySelector('.search-overlay');
     const closeSearchBtn = document.querySelector('.close-search');
-    
-    if (!searchOverlay || !searchInput) return;
-    
-    // Open search modal
+    const resultsContainer = document.querySelector('.search-results');
+
+    if (!searchOverlay || !searchInput || !resultsContainer) return;
+
+    const closeSearch = () => {
+        searchOverlay.classList.remove('active');
+        document.body.classList.remove('search-open');
+        displaySearchResults([], resultsContainer);
+    };
+
     const openSearch = () => {
         searchOverlay.classList.add('active');
-        searchInput.focus();
+        document.body.classList.add('search-open');
+        const starterTools = getAllTools().slice(0, 6);
+        displaySearchResults(starterTools, resultsContainer);
+        setTimeout(() => searchInput.focus(), 50);
     };
 
     if (searchBtn) {
@@ -526,40 +797,65 @@ function setupSearchFunctionality() {
         globalSearch.addEventListener('focus', openSearch);
         globalSearch.addEventListener('click', openSearch);
     }
-    
-    // Close search modal
-    closeSearchBtn.addEventListener('click', () => {
-        searchOverlay.classList.remove('active');
-        searchInput.value = '';
-    });
-    
-    // Close on background click
-    searchOverlay.addEventListener('click', (e) => {
-        if (e.target === searchOverlay) {
-            searchOverlay.classList.remove('active');
-            searchInput.value = '';
+
+    if (closeSearchBtn) {
+        closeSearchBtn.addEventListener('click', closeSearch);
+    }
+
+    searchOverlay.addEventListener('click', (event) => {
+        if (event.target === searchOverlay) {
+            closeSearch();
         }
     });
-    
-    // Search on input
-    searchInput.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase();
-        const resultsContainer = document.querySelector('.search-results');
-        
-        if (query.length === 0) {
-            resultsContainer.innerHTML = '';
+
+    searchInput.addEventListener('input', (event) => {
+        const query = event.target.value.trim();
+        const allTools = getAllTools();
+
+        if (!query) {
+            displaySearchResults(getAllTools().slice(0, 6), resultsContainer);
             return;
         }
-        
-        const allTools = getAllTools();
-        const filtered = allTools.filter(tool => 
-            tool.name.toLowerCase().includes(query) || 
-            tool.description.toLowerCase().includes(query) ||
-            tool.category.toLowerCase().includes(query)
+
+        const exactMatch = allTools.find((tool) => normalizeSearchTerm(tool.name) === normalizeSearchTerm(query));
+        if (exactMatch) {
+            closeSearch();
+            showToolSpotlight(exactMatch);
+            return;
+        }
+
+        const filtered = allTools.filter((tool) =>
+            normalizeSearchTerm(tool.name).includes(normalizeSearchTerm(query)) ||
+            normalizeSearchTerm(tool.description).includes(normalizeSearchTerm(query)) ||
+            normalizeSearchTerm(tool.category).includes(normalizeSearchTerm(query))
         );
-        
+
         displaySearchResults(filtered, resultsContainer);
     });
+
+    searchInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeSearch();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        const isModifierKey = event.ctrlKey || event.metaKey;
+        if (isModifierKey && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            openSearch();
+        }
+    });
+}
+
+function normalizeSearchTerm(value) {
+    return String(value || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 }
 
 function getAllTools() {
@@ -721,20 +1017,42 @@ function getAllTools() {
 
 function displaySearchResults(tools, container) {
     if (tools.length === 0) {
-        container.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.5);">No tools found</p>';
+        container.innerHTML = `
+            <div class="search-empty-state">
+                <h4>Tool Not Found</h4>
+                <p>We checked the app database and could not find an exact match for this request. Try the full tool name, brand, or category.</p>
+                <div class="search-empty-actions">
+                    <a href="https://www.google.com/search?q=${encodeURIComponent('AI tool ' + (document.querySelector('.search-input')?.value || ''))}" target="_blank" rel="noopener noreferrer" class="result-link">Search Google for this tool →</a>
+                    <button class="search-browse-btn" type="button" onclick="document.querySelector('.search-overlay').classList.remove('active'); document.body.classList.remove('search-open'); document.getElementById('top-tools').scrollIntoView({behavior:'smooth', block:'start'});">Browse all tools</button>
+                </div>
+            </div>
+        `;
         return;
     }
-    
-    container.innerHTML = tools.map(tool => `
-        <div class="search-result-item">
-            <div class="result-header">
-                <h4>${tool.name}</h4>
-                <span class="result-category">${tool.category}</span>
+
+    container.innerHTML = tools.map(tool => {
+        const logo = getToolLogo(tool.name);
+        const initials = getFallbackInitials(tool.name);
+        return `
+            <div class="search-result-item">
+                <div class="tool-card-top">
+                    <div class="tool-logo-wrap">
+                        <img class="tool-logo" src="${logo || ''}" alt="${tool.name} logo" onerror="this.classList.add('is-hidden'); this.parentElement.querySelector('.tool-logo-fallback').classList.add('is-visible');">
+                        <span class="tool-logo-fallback ${logo ? '' : 'is-visible'}">${initials}</span>
+                    </div>
+                    <div class="result-header">
+                        <h4>${tool.name}</h4>
+                        <span class="result-category">${tool.category}</span>
+                    </div>
+                </div>
+                <p>${tool.description}</p>
+                <div class="tool-card-actions">
+                    <span class="favorite-pill" role="button" tabindex="0" aria-label="Favorite ${tool.name}">♡</span>
+                    <a href="${tool.link}" target="_blank" rel="noopener noreferrer" class="result-link">Visit website →</a>
+                </div>
             </div>
-            <p>${tool.description}</p>
-            <a href="${tool.link}" target="_blank" class="result-link">Open Tool →</a>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 // ========== TYPING EFFECT FOR SUBTITLE ==========

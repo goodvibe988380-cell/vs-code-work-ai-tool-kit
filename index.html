@@ -14,9 +14,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20260727-3">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <canvas id="cosmic-canvas" aria-hidden="true"></canvas>
     <div class="bg-animated" aria-hidden="true"></div>
     <div class="cosmic-depth" aria-hidden="true">
@@ -62,11 +63,11 @@
         </div>
     </aside>
 
-    <main class="app-shell">
+    <main class="app-shell" id="main-content">
         <header class="topbar">
             <label class="global-search">
                 <span>⌕</span>
-                <input type="search" placeholder="Search AI tools, categories, or anything...">
+                <input type="search" placeholder="Search AI tools, categories, or anything..." aria-label="Search AI tools">
                 <kbd>⌘ K</kbd>
             </label>
             <div class="top-actions">
@@ -84,7 +85,7 @@
                 <h1 class="fade-in">Discover The Best<br><span>AI Tools</span> In One Place</h1>
                 <p>3,500+ AI tools across 150+ categories.<br>Find the perfect AI tool for your needs.</p>
                 <div class="hero-search-panel">
-                    <input type="text" placeholder="I need an AI tool for...">
+                    <input type="text" placeholder="I need an AI tool for..." aria-label="Search AI tools">
                     <button class="search-btn">Search</button>
                 </div>
                 <div class="trend-chips">
@@ -170,10 +171,58 @@
                         </div>
                     </div>
                     <div class="tool-list">
-                        <article><b>ChatGPT</b><span>AI Chatbot</span><em>98</em></article>
-                        <article><b>Midjourney</b><span>Image Generator</span><em>96</em></article>
-                        <article><b>Cursor</b><span>Code Editor</span><em>94</em></article>
-                        <article><b>Runway</b><span>Video Editor</span><em>92</em></article>
+                        <a class="tool-list-item" href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">
+                            <div class="tool-card-top">
+                                <div class="tool-logo-wrap">
+                                    <img class="tool-logo" src="https://cdn.simpleicons.org/openai/ffffff" alt="ChatGPT logo" onerror="this.classList.add('is-hidden'); this.parentElement.querySelector('.tool-logo-fallback').classList.add('is-visible');">
+                                    <span class="tool-logo-fallback">C</span>
+                                </div>
+                                <div><b>ChatGPT</b><span>AI Chatbot</span></div>
+                            </div>
+                            <div class="tool-list-meta">
+                                <span class="favorite-pill" role="button" tabindex="0" aria-label="Favorite ChatGPT">♡</span>
+                                <em>98</em>
+                            </div>
+                        </a>
+                        <a class="tool-list-item" href="https://www.midjourney.com" target="_blank" rel="noopener noreferrer">
+                            <div class="tool-card-top">
+                                <div class="tool-logo-wrap">
+                                    <img class="tool-logo" src="https://cdn.simpleicons.org/midjourney/ffffff" alt="Midjourney logo" onerror="this.classList.add('is-hidden'); this.parentElement.querySelector('.tool-logo-fallback').classList.add('is-visible');">
+                                    <span class="tool-logo-fallback">M</span>
+                                </div>
+                                <div><b>Midjourney</b><span>Image Generator</span></div>
+                            </div>
+                            <div class="tool-list-meta">
+                                <span class="favorite-pill" role="button" tabindex="0" aria-label="Favorite Midjourney">♡</span>
+                                <em>96</em>
+                            </div>
+                        </a>
+                        <a class="tool-list-item" href="https://cursor.com" target="_blank" rel="noopener noreferrer">
+                            <div class="tool-card-top">
+                                <div class="tool-logo-wrap">
+                                    <img class="tool-logo" src="https://cdn.simpleicons.org/cursor/ffffff" alt="Cursor logo" onerror="this.classList.add('is-hidden'); this.parentElement.querySelector('.tool-logo-fallback').classList.add('is-visible');">
+                                    <span class="tool-logo-fallback">C</span>
+                                </div>
+                                <div><b>Cursor</b><span>Code Editor</span></div>
+                            </div>
+                            <div class="tool-list-meta">
+                                <span class="favorite-pill" role="button" tabindex="0" aria-label="Favorite Cursor">♡</span>
+                                <em>94</em>
+                            </div>
+                        </a>
+                        <a class="tool-list-item" href="https://runwayml.com" target="_blank" rel="noopener noreferrer">
+                            <div class="tool-card-top">
+                                <div class="tool-logo-wrap">
+                                    <img class="tool-logo" src="https://cdn.simpleicons.org/runway/ffffff" alt="Runway logo" onerror="this.classList.add('is-hidden'); this.parentElement.querySelector('.tool-logo-fallback').classList.add('is-visible');">
+                                    <span class="tool-logo-fallback">R</span>
+                                </div>
+                                <div><b>Runway</b><span>Video Editor</span></div>
+                            </div>
+                            <div class="tool-list-meta">
+                                <span class="favorite-pill" role="button" tabindex="0" aria-label="Favorite Runway">♡</span>
+                                <em>92</em>
+                            </div>
+                        </a>
                     </div>
                 </section>
             </div>
@@ -241,6 +290,6 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=20260727-2"></script>
 </body>
 </html>

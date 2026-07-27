@@ -23,13 +23,23 @@ const server = http.createServer((req, res) => {
   // Log requests
   console.log(`${req.method} ${req.url}`);
 
+  const requestUrl = new URL(req.url, `http://${HOST}:${PORT}`);
+  const pathname = decodeURIComponent(requestUrl.pathname);
+
   // Set CORS headers for service worker
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
+  // Prevent browsers from caching stale HTML/JS/CSS during local preview
+  if (req.url === '/' || req.url.includes('.html') || req.url.includes('.js') || req.url.includes('.css')) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+
   // Service-Worker-Allowed header for service worker
-  if (req.url.includes('sw.js')) {
+  if (pathname.includes('sw.js')) {
     res.setHeader('Service-Worker-Allowed', '/');
   }
 
@@ -39,7 +49,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let filePath = req.url === '/' ? '/index.html' : req.url;
+  let filePath = pathname === '/' ? '/index.html' : pathname;
   filePath = path.join(__dirname, filePath);
 
   // Security: prevent directory traversal
