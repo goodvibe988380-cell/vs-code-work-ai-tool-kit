@@ -2,13 +2,13 @@
   "name": "AI Tool Kit - Discover AI Tools for Every Task",
   "short_name": "AI Tools",
   "description": "Comprehensive directory of AI tools organized by category",
-  "id": "/ai-toolkit",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0d0d0d",
-  "theme_color": "#00ffff",
+  "theme_color": "#6d5cff",
   "prefer_related_applications": false,
   "icons": [
     {

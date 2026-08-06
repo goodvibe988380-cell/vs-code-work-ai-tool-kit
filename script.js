@@ -19,11 +19,16 @@ function initializeApp() {
     updateCategoryCounts();
     setupSearchFunctionality();
     createParticles();
+    renderHeroStats();
     setupTypingEffect();
     setupBootSequenceRemoval();
     setupPremiumMotionSystem();
     setupFavoriteButtons();
     setupToolFilters();
+    setupCompare();
+    setupPromptLibrary();
+    setupCoursesWorkflows();
+    renderFavorites();
 }
 
 // ========== NAVIGATION SCROLL EFFECT ==========
@@ -305,6 +310,25 @@ function updateCategoryCounts() {
     });
 }
 
+// ========== HERO STATS ==========
+function renderHeroStats() {
+    const allTools = getAllTools();
+    const categoryCount = Object.keys(TOOLS_DATABASE).length;
+    const newCount = allTools.filter(tool => tool.isNew).length;
+
+    document.querySelectorAll('[data-stat]').forEach((el) => {
+        const key = el.getAttribute('data-stat');
+        if (key === 'tools') el.textContent = `${allTools.length.toLocaleString()}+`;
+        if (key === 'categories') el.textContent = `${categoryCount.toLocaleString()}+`;
+        if (key === 'tools-new') el.textContent = newCount.toLocaleString();
+    });
+
+    const statsText = document.querySelector('#hero-stats-text');
+    if (statsText) {
+        statsText.textContent = `${allTools.length}+ AI tools across ${categoryCount}+ categories. Find the perfect AI tool for your needs.`;
+    }
+}
+
 // ========== LATEST POPULAR TOOLS (2024-2026) ==========
 const latestPopularTools = [
     { name: 'Kimi K2', category: 'Chatbots', description: 'Long-context multilingual assistant model by Moonshot AI.', link: 'https://github.com/MoonshotAI/Kimi-K2' },
@@ -386,15 +410,15 @@ function appendLatestPopularTools(toolsDatabase) {
         toolsDatabase[tool.category].push({
             name: tool.name,
             description: tool.description,
-            link: tool.link
+            link: tool.link,
+            isNew: true
         });
         existingNames.add(normalizedName);
     });
 }
 
-// ========== SAMPLE TOOLS DATA ==========
-function getToolsForCategory(category) {
-    const toolsDatabase = {
+// ========== TOOLS DATABASE (single source of truth) ==========
+const TOOLS_DATABASE = {
         'Image Generation': [
             { name: 'DALL-E', description: 'Create images from text descriptions', link: 'https://openai.com/dall-e' },
             { name: 'Midjourney', description: 'AI art generator for stunning visuals', link: 'https://midjourney.com' },
@@ -539,9 +563,12 @@ function getToolsForCategory(category) {
         ]
     };
 
-    appendLatestPopularTools(toolsDatabase);
-    
-    return toolsDatabase[category] || [];
+// Append latest popular tools to the shared database
+appendLatestPopularTools(TOOLS_DATABASE);
+
+// ========== DATABASE ACCESSORS ==========
+function getToolsForCategory(category) {
+    return TOOLS_DATABASE[category] || [];
 }
 
 // ========== CARD TILT EFFECT ==========
@@ -648,6 +675,21 @@ function setupFavoriteButtons() {
         favorite.classList.toggle('is-favorited');
         favorite.setAttribute('aria-pressed', favorite.classList.contains('is-favorited'));
         favorite.textContent = favorite.classList.contains('is-favorited') ? '♥' : '♡';
+
+        const toolName = favorite.getAttribute('data-remove') || favorite.getAttribute('aria-label')?.replace('Favorite ', '').replace('Remove ', '').replace(' from favorites', '') || '';
+        if (!toolName) return;
+
+        let favorites = getFavorites();
+        const normalized = normalizeToolName(toolName);
+        if (favorite.classList.contains('is-favorited')) {
+            if (!favorites.some((name) => normalizeToolName(name) === normalized)) {
+                favorites.push(toolName);
+            }
+        } else {
+            favorites = favorites.filter((name) => normalizeToolName(name) !== normalized);
+        }
+        saveFavorites(favorites);
+        renderFavorites();
     });
 }
 
@@ -707,6 +749,444 @@ function setupToolFilters() {
     renderTools();
 }
 
+// ========== TOOL COMPARISON ==========
+const COMPARE_FIELDS = [
+    { key: 'category', label: 'Category' },
+    { key: 'description', label: 'What it does' },
+    { key: 'link', label: 'Visit' }
+];
+
+function setupCompare() {
+    const selects = ['#compare-a', '#compare-b', '#compare-c'].map((sel) => document.querySelector(sel));
+    if (selects.some((el) => !el)) return;
+
+    const tools = getAllTools().slice().sort((a, b) => a.name.localeCompare(b.name));
+
+    selects.forEach((select, index) => {
+        select.innerHTML = tools.map((tool, i) =>
+            `<option value="${i}" ${i === index ? 'selected' : ''}>${tool.name}</option>`
+        ).join('');
+        select.addEventListener('change', renderCompareTable);
+    });
+
+    renderCompareTable();
+
+    function renderCompareTable() {
+        const thead = document.querySelector('.compare-table thead');
+        const tbody = document.querySelector('.compare-table tbody');
+        if (!thead || !tbody) return;
+
+        const selected = selects.map((select) => tools[Number(select.value)]);
+
+        thead.innerHTML = `
+            <tr>
+                <th></th>
+                ${selected.map((tool) => `<th>${tool.name}</th>`).join('')}
+            </tr>
+        `;
+
+        tbody.innerHTML = COMPARE_FIELDS.map((field) => {
+            const cells = selected.map((tool) => {
+                if (field.key === 'link') {
+                    return `<td><a href="${tool.link}" target="_blank" rel="noopener noreferrer" class="result-link">Open website →</a></td>`;
+                }
+                return `<td>${tool[field.key] || '—'}</td>`;
+            }).join('');
+            return `<tr><th>${field.label}</th>${cells}</tr>`;
+        }).join('');
+    }
+}
+
+// ========== PROMPT LIBRARY ==========
+const PROMPTS = [
+    {
+        title: 'Code Reviewer',
+        tag: 'Coding',
+        prompt: `Act as a senior software engineer doing a rigorous code review.
+
+Analyze the code below and report on:
+1. Bugs and edge cases (null inputs, empty arrays, race conditions)
+2. Security vulnerabilities (injection, unsafe deserialization, secrets in logs)
+3. Performance issues (N+1 queries, loops with heavy work, memory leaks)
+4. Readability and maintainability (naming, duplication, function length)
+
+For each issue, give: severity (Critical / Major / Minor), the line reference, why it matters, and a concrete fix with code example. End with a short "verdict" of whether this is safe to ship.`
+    },
+    {
+        title: 'Content Strategist',
+        tag: 'Writing',
+        prompt: `Act as a senior content strategist at a fast-growing SaaS company.
+
+Create a 30-day content calendar for {topic}. For each day provide:
+- Post title (click-optimized, under 60 characters)
+- Format (how-to, listicle, case study, comparison, FAQ, social poll)
+- Target keyword + search intent
+- Primary CTA and target funnel stage (TOFU / MOFU / BOFU)
+
+Then suggest a distribution plan: which channels on which days, and 3 pillar pieces that can be repurposed into 10+ smaller posts.`
+    },
+    {
+        title: 'Data Analyst',
+        tag: 'Data',
+        prompt: `Act as a senior data analyst. I'm sharing a dataset below.
+
+Deliver:
+1. A concise summary of the data (shape, key columns, data quality issues)
+2. Top 5 trends with the numbers that support them
+3. Outliers and anomalies — flag anything suspicious
+4. 3 actionable business recommendations with estimated impact
+
+Use plain language, avoid jargon, and note any assumptions you made. Suggest which visualizations would best communicate each insight.`
+    },
+    {
+        title: 'Idea Validator',
+        tag: 'Business',
+        prompt: `Act as a seasoned startup mentor and investor. Evaluate my business idea honestly.
+
+Cover: market size (TAM/SAM/SOM with rough figures), competition landscape, differentiation, unit economics, customer acquisition cost vs. lifetime value, and key risks.
+
+Give a clear verdict: Green light / Yellow light / Red light, with 3 reasons. Then list the top 5 assumptions that, if false, would kill the idea, and how to validate them cheaply this week.`
+    },
+    {
+        title: 'Study Buddy',
+        tag: 'Learning',
+        prompt: `Act as a patient tutor using the Socratic method.
+
+Explain {concept} at three levels:
+1. Beginner — everyday analogy, 5 sentences max
+2. Intermediate — the core mechanism with a concrete example
+3. Advanced — formal definition, edge cases, and where it breaks down
+
+Then ask me 5 progressively harder questions one at a time (wait for my answer before the next). Finally, give me a spaced-repetition study plan for mastering this topic in 7 days.`
+    },
+    {
+        title: 'Prompt Engineer',
+        tag: 'Coding',
+        prompt: `Act as an expert prompt engineer. I'll give you a prompt below.
+
+Rewrite it to be measurably better:
+1. Add a clear ROLE, TASK, CONTEXT, CONSTRAINTS, and FORMAT
+2. Specify output length and structure
+3. Add few-shot examples if the task benefits from them
+4. Add a self-check / verification step
+
+Show the revised prompt in a code block, then explain each change and why it improves the output. Finally, give me one version optimized for a reasoning model and one for a fast model.`
+    },
+    {
+        title: 'Skill Builder',
+        tag: 'Career',
+        prompt: `Act as a career coach and curriculum designer.
+
+I want to learn {skill} from scratch in {weeks} weeks. Design a personalized plan:
+1. Week-by-week roadmap with concrete milestones and deliverables
+2. Best free + paid resources for each week (courses, docs, communities)
+3. 3 practice projects graded by difficulty that build a portfolio
+4. How to prove proficiency: certifications, public work, or interviews
+5. Common pitfalls beginners hit and how to avoid them
+
+Tailor it to my current level: {level}. Make it specific enough that I never wonder "what should I do today?".`
+    },
+    {
+        title: 'Resume Optimizer',
+        tag: 'Career',
+        prompt: `Act as a professional resume writer and hiring manager at a top tech company.
+
+Rewrite my resume to maximize ATS pass rate and recruiter interest:
+1. Rewrite each bullet using the STAR method with quantifiable impact
+2. Add strong action verbs and remove weak or vague phrasing
+3. Suggest a targeted headline and summary for {role}
+4. Identify missing keywords from the job description and where to add them
+5. Flag any red flags (gaps, jargon, formatting issues) and how to address them
+
+Keep every change honest — do not invent experience. Return a revised resume I can paste.`
+    }
+];
+
+const PROMPT_PACK_MD = `# AI Prompt Pack — Skill Development & Productivity
+
+Ready-made prompts for skill development, coding, writing, career growth, and more.
+Replace anything in {curly braces} with your own details, then paste into any AI model.
+
+## 1. Coding
+### Code Reviewer
+Act as a senior software engineer doing a rigorous code review.
+Analyze the code below and report on: 1) Bugs and edge cases 2) Security vulnerabilities 3) Performance issues 4) Readability. For each issue give severity (Critical/Major/Minor), the line reference, why it matters, and a concrete fix with a code example. End with a ship/no-ship verdict.
+
+### Prompt Engineer
+Act as an expert prompt engineer. Rewrite my prompt to add ROLE, TASK, CONTEXT, CONSTRAINTS, and FORMAT. Show the revised prompt in a code block, then explain each change.
+
+## 2. Writing
+### Content Strategist
+Act as a senior content strategist. Create a 30-day content calendar for {topic}. For each day give: post title, format, target keyword + search intent, CTA, and funnel stage. Then suggest a distribution plan and 3 repurposable pillar pieces.
+
+### Editor
+Act as a ruthless copy editor. Rewrite my text to be clearer, shorter, and more persuasive while preserving my voice. Show a diff-style before/after and explain the 3 most important changes.
+
+## 3. Career
+### Skill Builder
+Act as a career coach and curriculum designer. I want to learn {skill} from scratch in {weeks} weeks. Give a week-by-week roadmap with milestones, the best free + paid resources, 3 portfolio projects, ways to prove proficiency, and common pitfalls.
+
+### Resume Optimizer
+Act as a professional resume writer. Rewrite my resume to maximize ATS pass rate: STAR-method bullets with quantifiable impact, strong action verbs, a targeted summary for {role}, missing keywords from the job description, and flags for any red flags.
+
+## 4. Learning
+### Study Buddy
+Act as a patient tutor. Explain {concept} at beginner, intermediate, and advanced levels. Then quiz me with 5 progressively harder questions, one at a time, and give a 7-day spaced-repetition plan.
+
+### Deep Dive
+Act as a research professor. Teach me {topic} through a structured lecture: history, core principles, current state of the art, open problems, and how it connects to adjacent fields.
+
+## 5. Business
+### Idea Validator
+Act as a seasoned startup mentor. Evaluate my idea: market size (TAM/SAM/SOM), competition, differentiation, unit economics, CAC vs LTV, and key risks. Give a Green/Yellow/Red light verdict with 3 reasons, plus 5 falsifiable assumptions and how to test them cheaply.
+
+### Marketing Plan
+Act as a growth marketer. Build a 90-day go-to-market plan for {product}: audience segments, positioning statement, channel mix with budget split, launch sequence, and 5 metrics to track weekly.
+
+## 6. Data & Analysis
+### Data Analyst
+Act as a senior data analyst. Given this dataset, give: a concise summary, top 5 trends with supporting numbers, outliers to flag, 3 actionable recommendations, and suggested visualizations.
+
+### Report Translator
+Act as an expert communicator. Convert this technical report into a one-page executive summary with: key findings, business impact, recommendations, and an appendix of the raw numbers.
+
+## 7. General Productivity
+### Meeting Prep
+Act as an executive assistant. For my meeting about {topic} with {audience}, prepare: 3 goals, 5 questions to ask, 2 risks to watch for, and a concise agenda.
+
+### Decision Maker
+Act as a decision-making framework. Apply the weighted decision matrix to my options: list options, criteria, weights, scores, and a recommendation with the reasoning shown step by step.
+
+### Learning Sprint
+Act as a study planner. Break {skill} into a 5-day intensive sprint: each day a clear goal, 90 minutes of focused practice, a deliverable, and a short self-assessment.
+
+---
+Tip: Copy a section header + prompt, replace the {placeholders}, and paste into your favorite AI model.
+`;
+
+function getCustomPrompts() {
+    try {
+        const raw = localStorage.getItem('ai-toolkit-custom-prompts');
+        return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveCustomPrompts(prompts) {
+    localStorage.setItem('ai-toolkit-custom-prompts', JSON.stringify(prompts));
+}
+
+function escapeHtml(value) {
+    return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function setupPromptLibrary() {
+    const grid = document.getElementById('prompt-grid');
+    const packPre = document.getElementById('prompt-pack-pre');
+    const copyPackBtn = document.getElementById('copy-pack-btn');
+    const downloadPackBtn = document.getElementById('download-pack-btn');
+    const form = document.getElementById('prompt-add-form');
+
+    const renderPrompts = () => {
+        if (!grid) return;
+        const custom = getCustomPrompts();
+        const all = [...PROMPTS, ...custom];
+
+        grid.innerHTML = all.map((item, index) => `
+            <article class="prompt-card ${index >= PROMPTS.length ? 'prompt-card-custom' : ''}">
+                <span class="prompt-tag">${escapeHtml(item.tag)}</span>
+                <h3>${escapeHtml(item.title)}</h3>
+                <p>${escapeHtml(item.prompt)}</p>
+                <div class="prompt-card-actions">
+                    <button class="copy-prompt-btn" type="button" data-index="${index}">Copy prompt</button>
+                    ${index >= PROMPTS.length ? `<button class="delete-prompt-btn" type="button" data-index="${index}" aria-label="Delete prompt">✕</button>` : ''}
+                </div>
+            </article>
+        `).join('');
+    };
+
+    if (packPre) {
+        packPre.textContent = PROMPT_PACK_MD;
+    }
+
+    if (copyPackBtn) {
+        copyPackBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(PROMPT_PACK_MD).then(() => {
+                copyPackBtn.textContent = 'Copied ✓';
+                setTimeout(() => { copyPackBtn.textContent = 'Copy pack'; }, 1600);
+            });
+        });
+    }
+
+    if (downloadPackBtn) {
+        downloadPackBtn.addEventListener('click', () => {
+            const blob = new Blob([PROMPT_PACK_MD], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ai-toolkit-prompt-pack.md';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    }
+
+    if (grid) {
+        grid.addEventListener('click', (event) => {
+            const copyBtn = event.target.closest('.copy-prompt-btn');
+            if (copyBtn) {
+                const custom = getCustomPrompts();
+                const all = [...PROMPTS, ...custom];
+                const prompt = all[Number(copyBtn.dataset.index)];
+                if (!prompt) return;
+                navigator.clipboard.writeText(prompt.prompt).then(() => {
+                    copyBtn.textContent = 'Copied ✓';
+                    setTimeout(() => { copyBtn.textContent = 'Copy prompt'; }, 1600);
+                });
+                return;
+            }
+
+            const deleteBtn = event.target.closest('.delete-prompt-btn');
+            if (deleteBtn) {
+                const idx = Number(deleteBtn.dataset.index);
+                let custom = getCustomPrompts();
+                custom.splice(idx - PROMPTS.length, 1);
+                saveCustomPrompts(custom);
+                renderPrompts();
+            }
+        });
+    }
+
+    if (form) {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const titleInput = document.getElementById('prompt-title');
+            const tagInput = document.getElementById('prompt-tag');
+            const bodyInput = document.getElementById('prompt-body');
+            if (!titleInput || !tagInput || !bodyInput) return;
+
+            const custom = getCustomPrompts();
+            custom.unshift({
+                title: titleInput.value.trim(),
+                tag: tagInput.value.trim() || 'Custom',
+                prompt: bodyInput.value.trim()
+            });
+            saveCustomPrompts(custom);
+            renderPrompts();
+
+            titleInput.value = '';
+            tagInput.value = '';
+            bodyInput.value = '';
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.textContent = 'Saved ✓';
+                setTimeout(() => { submitBtn.textContent = 'Save prompt'; }, 1600);
+            }
+        });
+    }
+
+    renderPrompts();
+}
+
+// ========== COURSES & WORKFLOWS ==========
+const COURSES = [
+    { title: 'CS50 AI', provider: 'Harvard · edX', level: 'Beginner', link: 'https://www.edx.org/course/cs50s-introduction-to-artificial-intelligence-with-python' },
+    { title: 'Deep Learning Specialization', provider: 'deeplearning.ai', level: 'Intermediate', link: 'https://www.coursera.org/specializations/deep-learning' },
+    { title: 'Machine Learning', provider: 'Stanford · Coursera', level: 'Beginner', link: 'https://www.coursera.org/learn/machine-learning' },
+    { title: 'Prompt Engineering for Developers', provider: 'OpenAI · DeepLearning.AI', level: 'Beginner', link: 'https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/' },
+    { title: 'Generative AI for Everyone', provider: 'DeepLearning.AI', level: 'Beginner', link: 'https://www.coursera.org/learn/generative-ai-for-everyone' },
+    { title: 'Full Stack LLM', provider: 'Open Source Community', level: 'Advanced', link: 'https://fullstackllm.com' }
+];
+
+const WORKFLOWS = [
+    { title: 'Image Studio', tools: ['Midjourney', 'Runway', 'ElevenLabs'], desc: 'Concept → cinematic video → voiceover for short-form content.' },
+    { title: 'AI Dev Loop', tools: ['Cursor', 'GitHub Copilot', 'Perplexity'], desc: 'Plan → scaffold → code → debug with AI-assisted verification.' },
+    { title: 'Research Pipeline', tools: ['Perplexity', 'NotebookLM', 'SciSpace'], desc: 'Discover sources → synthesize notes → produce a grounded brief.' },
+    { title: 'Content Engine', tools: ['ChatGPT', 'Copy.ai', 'Canva'], desc: 'Ideate → draft → publish branded social posts at scale.' }
+];
+
+function renderStaticGrid(gridId, data, cardClass, renderer) {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+    grid.innerHTML = data.map(renderer).join('');
+}
+
+function setupCoursesWorkflows() {
+    renderStaticGrid('course-grid', COURSES, 'course-card', (item) => `
+        <article class="course-card">
+            <h3>${item.title}</h3>
+            <p class="course-meta">${item.provider}</p>
+            <span class="course-level">${item.level}</span>
+            <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="result-link">Enroll →</a>
+        </article>
+    `);
+
+    renderStaticGrid('workflow-grid', WORKFLOWS, 'workflow-card', (item) => `
+        <article class="workflow-card">
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+            <div class="workflow-tools">${item.tools.map((t) => `<span>${t}</span>`).join('')}</div>
+        </article>
+    `);
+}
+
+// ========== FAVORITES ==========
+function getFavorites() {
+    try {
+        return JSON.parse(localStorage.getItem('ai-toolkit-favorites') || '[]');
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveFavorites(names) {
+    localStorage.setItem('ai-toolkit-favorites', JSON.stringify(names));
+}
+
+function renderFavorites() {
+    const grid = document.getElementById('favorites-grid');
+    const empty = document.getElementById('favorites-empty');
+    if (!grid) return;
+
+    const favoriteNames = getFavorites();
+    if (favoriteNames.length === 0) {
+        grid.innerHTML = '';
+        if (empty) empty.style.display = 'block';
+        return;
+    }
+
+    if (empty) empty.style.display = 'none';
+
+    const allTools = getAllTools();
+    const favoriteTools = favoriteNames
+        .map((name) => allTools.find((tool) => normalizeToolName(tool.name) === normalizeToolName(name)))
+        .filter(Boolean);
+
+    grid.innerHTML = favoriteTools.map((tool) => {
+        const logo = getToolLogo(tool.name);
+        const initials = getFallbackInitials(tool.name);
+        return `
+            <a class="tool-list-item" href="${tool.link}" target="_blank" rel="noopener noreferrer">
+                <div class="tool-card-top">
+                    <div class="tool-logo-wrap">
+                        <img class="tool-logo" src="${logo || ''}" alt="${tool.name} logo" onerror="this.classList.add('is-hidden'); this.parentElement.querySelector('.tool-logo-fallback').classList.add('is-visible');">
+                        <span class="tool-logo-fallback ${logo ? '' : 'is-visible'}">${initials}</span>
+                    </div>
+                    <div>
+                        <b>${tool.name}</b>
+                        <span>${tool.category}</span>
+                    </div>
+                </div>
+                <div class="tool-list-meta">
+                    <span class="favorite-pill is-favorited" role="button" tabindex="0" aria-label="Remove ${tool.name} from favorites" data-remove="${tool.name}">♥</span>
+                </div>
+            </a>
+        `;
+    }).join('');
+}
+
 function slugify(value) {
     return String(value || '')
         .toLowerCase()
@@ -761,7 +1241,11 @@ function getTopToolsData() {
         { name: 'Perplexity', category: 'Research', tier: 'Free', score: '91', link: 'https://www.perplexity.ai', isOpenSource: false, isNew: false },
         { name: 'GitHub Copilot', category: 'Code Assistant', tier: 'Paid', score: '90', link: 'https://github.com/features/copilot', isOpenSource: false, isNew: true },
         { name: 'Stable Diffusion', category: 'Image Generation', tier: 'Open Source', score: '89', link: 'https://stablediffusionweb.com', isOpenSource: true, isNew: false },
-        { name: 'Llama 3.3', category: 'Open Models', tier: 'Open Source', score: '88', link: 'https://ai.meta.com/llama/', isOpenSource: true, isNew: false }
+        { name: 'Llama 3.3', category: 'Open Models', tier: 'Open Source', score: '88', link: 'https://ai.meta.com/llama/', isOpenSource: true, isNew: false },
+        { name: 'Claude', category: 'AI Assistant', tier: 'Free', score: '87', link: 'https://claude.ai', isOpenSource: false, isNew: false },
+        { name: 'Gemini', category: 'AI Chatbot', tier: 'Free', score: '86', link: 'https://gemini.google.com', isOpenSource: false, isNew: false },
+        { name: 'ElevenLabs', category: 'Music & Audio', tier: 'Free', score: '85', link: 'https://elevenlabs.io', isOpenSource: false, isNew: true },
+        { name: 'Devin AI', category: 'Vibe Coding', tier: 'Paid', score: '84', link: 'https://www.cognition.ai', isOpenSource: false, isNew: true }
     ];
 }
 
@@ -859,155 +1343,8 @@ function normalizeSearchTerm(value) {
 }
 
 function getAllTools() {
-    const toolsDatabase = {
-        'Image Generation': [
-            { name: 'DALL-E', description: 'Create images from text descriptions', link: 'https://openai.com/dall-e' },
-            { name: 'Midjourney', description: 'AI art generator for stunning visuals', link: 'https://midjourney.com' },
-            { name: 'Stable Diffusion', description: 'Open-source image generation', link: 'https://stablediffusionweb.com' },
-            { name: 'Adobe Firefly', description: 'Generative AI for creative tasks', link: 'https://www.adobe.com/products/firefly' },
-            { name: 'Artbreeder', description: 'Create and explore AI-generated art', link: 'https://www.artbreeder.com' },
-            { name: 'NightCafe', description: 'AI art creation from text', link: 'https://creator.nightcafe.studio' },
-            { name: 'Leonardo.AI', description: 'AI image generation for creators', link: 'https://www.leonardo.ai' },
-            { name: 'Craiyon', description: 'Free AI image generator', link: 'https://www.craiyon.com' },
-            { name: 'Deep Dream Generator', description: 'Neural network art generator', link: 'https://deepdreamgenerator.com' },
-            { name: 'Imagine by Magic Studio', description: 'Generate AI art instantly', link: 'https://www.magicstudio.com' },
-            { name: 'Starryai', description: 'AI art generation with NFT support', link: 'https://www.starryai.com' },
-            { name: 'Wombo Dream', description: 'AI art generator app', link: 'https://www.wombo.ai' },
-            { name: 'Pixelcut', description: 'AI background removal and editing', link: 'https://www.pixelcut.ai' },
-            { name: 'Remove.bg', description: 'Remove image backgrounds automatically', link: 'https://www.remove.bg' },
-            { name: 'Upscayl', description: 'Free AI image upscaler', link: 'https://www.upscayl.org' },
-            { name: 'Icons8 Upscaler', description: 'Enhance and upscale images', link: 'https://upscayl.icons8.com' },
-            { name: 'Bigjpg', description: 'Lossless image enlargement', link: 'https://bigjpg.com' },
-            { name: 'Let\'s Enhance', description: 'AI image upscaling and enhancement', link: 'https://www.letsenhance.io' },
-            { name: 'Photoroom', description: 'AI photo editing and background removal', link: 'https://www.photoroom.com' },
-            { name: 'Cleanup.pictures', description: 'Remove unwanted objects from photos', link: 'https://cleanup.pictures' }
-        ],
-        'Video Editing': [
-            { name: 'Runway ML', description: 'AI-powered video editing suite', link: 'https://runwayml.com' },
-            { name: 'Descript', description: 'Edit videos by editing text', link: 'https://descript.com' },
-            { name: 'Pictory', description: 'Turn scripts into videos', link: 'https://pictory.ai' },
-            { name: 'Synthesia', description: 'Create AI video avatars', link: 'https://www.synthesia.io' },
-            { name: 'Opus Clip', description: 'Repurpose long videos into short clips', link: 'https://www.opusclip.com' },
-            { name: 'Fliki', description: 'AI video creation from text', link: 'https://www.fliki.ai' },
-            { name: 'HeyGen', description: 'AI video generator with avatars', link: 'https://www.heygen.com' },
-            { name: 'Dify', description: 'Video editing with AI assistance', link: 'https://dify.co' },
-            { name: 'Adobe Premiere Pro', description: 'Professional video editing with AI', link: 'https://www.adobe.com/products/premiere' }
-        ],
-        'Code Assistant': [
-            { name: 'GitHub Copilot', description: 'AI pair programmer', link: 'https://github.com/features/copilot' },
-            { name: 'Tabnine', description: 'AI code completion', link: 'https://tabnine.com' },
-            { name: 'Cursor', description: 'AI-first code editor', link: 'https://cursor.sh' },
-            { name: 'Codeium', description: 'Free code acceleration toolkit', link: 'https://codeium.com' },
-            { name: 'ChatGPT', description: 'General AI for code help', link: 'https://chat.openai.com' },
-            { name: 'Claude', description: 'AI assistant for coding', link: 'https://claude.ai' },
-            { name: 'Replit Ghostwriter', description: 'AI-powered code assistant', link: 'https://replit.com' },
-            { name: 'Amazon CodeWhisperer', description: 'ML-powered code recommendations', link: 'https://aws.amazon.com/codewhisperer' },
-            { name: 'Kite', description: 'Advanced code completion engine', link: 'https://www.kite.com' }
-        ],
-        'Excel & Data': [
-            { name: 'Formula Bot', description: 'Convert text to Excel formulas', link: 'https://formulabot.com' },
-            { name: 'SheetAI', description: 'AI for Google Sheets', link: 'https://sheetai.app' },
-            { name: 'DataRobot', description: 'Automated machine learning', link: 'https://datarobot.com' },
-            { name: 'Tableau', description: 'AI-powered data visualization', link: 'https://www.tableau.com' },
-            { name: 'Power BI', description: 'Business analytics with AI', link: 'https://powerbi.microsoft.com' },
-            { name: 'Alteryx', description: 'Automated analytics platform', link: 'https://www.alteryx.com' },
-            { name: 'MonkeyLearn', description: 'ML text analysis platform', link: 'https://monkeylearn.com' },
-            { name: 'Akkio', description: 'AI predictions for spreadsheets', link: 'https://www.akkio.com' }
-        ],
-        'Chatbots': [
-            { name: 'ChatGPT', description: 'Conversational AI assistant', link: 'https://chat.openai.com' },
-            { name: 'Claude', description: 'AI assistant by Anthropic', link: 'https://claude.ai' },
-            { name: 'Perplexity', description: 'AI-powered search engine', link: 'https://perplexity.ai' },
-            { name: 'Bard', description: 'Google\'s conversational AI', link: 'https://bard.google.com' },
-            { name: 'Gemini', description: 'Google\'s advanced AI model', link: 'https://gemini.google.com' },
-            { name: 'Microsoft Copilot', description: 'AI assistant by Microsoft', link: 'https://copilot.microsoft.com' },
-            { name: 'LLaMA', description: 'Open-source language model', link: 'https://www.meta.com/research/llama' },
-            { name: 'Hugging Chat', description: 'Open-source chatbot', link: 'https://huggingface.co/chat' },
-            { name: 'Replika', description: 'AI companion chatbot', link: 'https://replika.ai' }
-        ],
-        'Music & Audio': [
-            { name: 'Suno', description: 'Generate music from text', link: 'https://suno.ai' },
-            { name: 'AIVA', description: 'AI music composition', link: 'https://aiva.ai' },
-            { name: 'Mubert', description: 'AI soundtrack generator', link: 'https://mubert.com' },
-            { name: 'OpenAI Jukebox', description: 'Generate music in various genres', link: 'https://openai.com/blog/jukebox' },
-            { name: 'Landr', description: 'AI music mastering service', link: 'https://www.landr.com' },
-            { name: 'iZotope RX', description: 'Advanced audio restoration', link: 'https://www.izotope.com/en/products/rx' },
-            { name: 'Descript', description: 'Audio editing by editing text', link: 'https://www.descript.com' },
-            { name: 'ElevenLabs', description: 'AI voice generation', link: 'https://elevenlabs.io' }
-        ],
-        'Writing': [
-            { name: 'Jasper', description: 'AI writing assistant for marketing', link: 'https://jasper.ai' },
-            { name: 'Copy.ai', description: 'AI copywriting tool', link: 'https://copy.ai' },
-            { name: 'Grammarly', description: 'AI grammar and writing check', link: 'https://grammarly.com' },
-            { name: 'Wordtune', description: 'AI rewriting and paraphrasing', link: 'https://wordtune.com' },
-            { name: 'Sudowrite', description: 'AI writing for creative fiction', link: 'https://sudowrite.com' },
-            { name: 'Rytr', description: 'AI writing assistant for all use cases', link: 'https://rytr.me' },
-            { name: 'QuillBot', description: 'AI paraphrasing tool', link: 'https://quillbot.com' },
-            { name: 'Hemingway Editor', description: 'AI writing editor', link: 'https://www.hemingwayapp.com' },
-            { name: 'Writesonic', description: 'AI content generation platform', link: 'https://writesonic.com' }
-        ],
-        'Research': [
-            { name: 'Consensus', description: 'AI-powered research search', link: 'https://consensus.app' },
-            { name: 'Elicit', description: 'AI research paper analysis', link: 'https://elicit.org' },
-            { name: 'Perplexity', description: 'AI research assistant', link: 'https://perplexity.ai' },
-            { name: 'Connected Papers', description: 'Research paper visualization', link: 'https://connectedpapers.com' },
-            { name: 'Scite', description: 'AI scientific citation search', link: 'https://scite.ai' },
-            { name: 'Semantic Scholar', description: 'AI research paper search', link: 'https://www.semanticscholar.org' },
-            { name: 'Research Rabbit', description: 'AI academic paper discovery', link: 'https://www.researchrabbit.ai' },
-            { name: 'PubMed', description: 'Medical research database', link: 'https://pubmed.ncbi.nlm.nih.gov' }
-        ],
-        'Design': [
-            { name: 'Canva AI', description: 'AI-powered design editor', link: 'https://canva.com' },
-            { name: 'Adobe Firefly', description: 'AI-powered generative design', link: 'https://www.adobe.com/products/firefly' },
-            { name: 'Runway', description: 'AI design and video platform', link: 'https://runwayml.com' },
-            { name: 'Looka', description: 'AI logo and branding generator', link: 'https://looka.com' },
-            { name: 'Figma AI', description: 'AI features in Figma design tool', link: 'https://figma.com' },
-            { name: 'Descript', description: 'AI design for video content', link: 'https://www.descript.com' },
-            { name: 'Brandmark', description: 'AI logo design generator', link: 'https://brandmark.io' },
-            { name: 'Namelix', description: 'AI business name generator', link: 'https://namelix.com' },
-            { name: 'Uizard', description: 'AI UI/UX design tool', link: 'https://uizard.io' }
-        ],
-        'Vibe Coding': [
-            { name: 'Plandex', description: 'Open source AI coding agent for large projects', link: 'https://github.com/plandex-ai/plandex' },
-            { name: 'Browser-use', description: 'Make websites accessible for AI agents', link: 'https://github.com/browser-use/browser-use' },
-            { name: 'Claude Flow', description: 'Agent orchestration platform for multi-agent workflows', link: 'https://github.com/ruvnet/claude-flow' },
-            { name: 'Steel Browser', description: 'Browser API for AI agents and apps', link: 'https://www.steelbrowser.com' },
-            { name: 'Nanobrowser', description: 'Open-source Chrome extension for AI web automation', link: 'https://github.com/nanobrowser/nanobrowser' },
-            { name: 'Cowork', description: 'Turn Claude into your digital coworker', link: 'https://cowork.com' },
-            { name: '1Code', description: 'Open source Cursor-like UI for Claude Code', link: 'https://github.com/1Code-AI/1Code' },
-            { name: 'Tonkotsu', description: 'Manage a team of coding agents from a doc', link: 'https://www.tonkotsu.ai' },
-            { name: 'Bytebot', description: 'Self-hosted AI desktop agent for computer automation', link: 'https://github.com/bytebot-ai/bytebot' },
-            { name: 'Anima', description: 'Design-aware AI for modern product teams with vibe coding', link: 'https://www.animaapp.com' },
-            { name: 'Logfire', description: 'AI observability platform for LLM and agent systems', link: 'https://logfire.pydantic.dev' },
-            { name: 'Judge0', description: 'Sandboxed code execution system for AI agents', link: 'https://judge0.com' }
-        ],
-        'App Build': [
-            { name: 'PWA Builder', description: 'Build Progressive Web Apps with ease using Microsoft\'s PWA Builder platform', link: 'https://www.pwabuilder.com/' },
-            { name: 'Android Studio', description: 'Official IDE for Android app development with powerful tools and emulator', link: 'https://developer.android.com/studio' },
-            { name: 'MIT App Inventor', description: 'Visual block-based programming for beginners to create Android apps', link: 'https://appinventor.mit.edu/' },
-            { name: 'Firebase', description: 'Backend platform for building web and mobile apps with real-time database', link: 'https://firebase.google.com/' },
-            { name: 'React Native', description: 'Build native mobile apps using React and JavaScript for iOS and Android', link: 'https://reactnative.dev/' }
-        ],
-        'Google Tools': [
-            { name: 'Gemini', description: 'Google\'s advanced AI model for text, images, and multimodal tasks', link: 'https://gemini.google.com' },
-            { name: 'Bard', description: 'Google\'s conversational AI assistant powered by Gemini', link: 'https://bard.google.com' },
-            { name: 'Google Vertex AI', description: 'Fully managed AI platform for building and deploying ML models', link: 'https://cloud.google.com/vertex-ai' },
-            { name: 'Google Cloud AI', description: 'Comprehensive AI and ML services in Google Cloud', link: 'https://cloud.google.com/solutions/ai' },
-            { name: 'Google Colab', description: 'Free Jupyter notebook environment for data analysis and machine learning', link: 'https://colab.google.com' },
-            { name: 'Google Cloud Vision', description: 'AI-powered image analysis and understanding', link: 'https://cloud.google.com/vision' },
-            { name: 'Google Cloud NLP', description: 'Natural language processing and text analysis API', link: 'https://cloud.google.com/natural-language' },
-            { name: 'Google Cloud Speech-to-Text', description: 'Convert audio to text using AI', link: 'https://cloud.google.com/speech-to-text' },
-            { name: 'Google Cloud Text-to-Speech', description: 'Convert text to natural-sounding audio', link: 'https://cloud.google.com/text-to-speech' },
-            { name: 'Google Cloud Translation', description: 'AI-powered language translation service', link: 'https://cloud.google.com/translate' },
-            { name: 'Firebase ML Kit', description: 'Machine learning SDK for mobile apps', link: 'https://firebase.google.com/docs/ml' },
-            { name: 'Google Cloud Document AI', description: 'AI for document processing and data extraction', link: 'https://cloud.google.com/document-ai' }
-        ]
-    };
-
-    appendLatestPopularTools(toolsDatabase);
-    
     const allTools = [];
-    for (const [category, tools] of Object.entries(toolsDatabase)) {
+    for (const [category, tools] of Object.entries(TOOLS_DATABASE)) {
         tools.forEach(tool => {
             allTools.push({ ...tool, category });
         });

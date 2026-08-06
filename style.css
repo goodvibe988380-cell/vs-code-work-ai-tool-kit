@@ -12,6 +12,7 @@
     --line: rgba(139, 161, 255, 0.18);
     --line-bright: rgba(130, 102, 255, 0.58);
     --shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+    color-scheme: dark;
 }
 
 * {
@@ -1470,6 +1471,484 @@ input {
     to { opacity: 0; transform: translate(-50%, -50%) scale(3.6); }
 }
 
+/* ========== COMPARE ========== */
+.compare-section {
+    scroll-margin-top: 5rem;
+}
+
+.section-intro {
+    margin: -0.3rem 0 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.compare-controls {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+}
+
+.compare-select {
+    display: grid;
+    gap: 0.4rem;
+    flex: 1 1 14rem;
+}
+
+.compare-select span {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.compare-select select {
+    width: 100%;
+    height: 3rem;
+    padding: 0 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    color: #fff;
+    background: rgba(10, 16, 34, 0.9);
+    color-scheme: dark;
+    font: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--cyan) 50%),
+        linear-gradient(135deg, var(--cyan) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+}
+
+.compare-select select:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+}
+
+.compare-select select option {
+    background: #0d142b;
+    color: #fff;
+}
+
+.compare-select select option:checked {
+    background: linear-gradient(135deg, #405dff, #b42cff);
+}
+
+.compare-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 38rem;
+}
+
+.compare-table th,
+.compare-table td {
+    padding: 1rem 1.1rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(139, 161, 255, 0.12);
+    font-size: 0.9rem;
+    vertical-align: top;
+}
+
+.compare-table thead th {
+    color: #fff;
+    font-size: 1rem;
+    background: rgba(88, 73, 255, 0.16);
+}
+
+.compare-table thead th:first-child,
+.compare-table tbody th {
+    background: transparent;
+}
+
+.compare-table tbody th {
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.compare-table tr:last-child th,
+.compare-table tr:last-child td {
+    border-bottom: 0;
+}
+
+/* ========== PROMPTS ========== */
+.prompt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.prompt-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1.2rem;
+    border: 1px solid rgba(125, 148, 255, 0.22);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.prompt-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(100, 109, 255, 0.6);
+    box-shadow: 0 24px 60px rgba(78, 75, 255, 0.18);
+}
+
+.prompt-tag {
+    align-self: flex-start;
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--cyan);
+    background: rgba(53, 247, 255, 0.1);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.prompt-card h3 {
+    font-size: 1rem;
+}
+
+.prompt-card p {
+    flex: 1;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.55;
+}
+
+.copy-prompt-btn {
+    align-self: flex-start;
+    min-height: 2.3rem;
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(135deg, #4c6cff, #b744ff);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.copy-prompt-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(87, 80, 255, 0.28);
+}
+
+.prompt-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.prompt-card-custom {
+    border-color: rgba(255, 84, 214, 0.4);
+    background:
+        radial-gradient(circle at 100% 0%, rgba(255, 84, 214, 0.12), transparent 8rem),
+        var(--panel);
+}
+
+.delete-prompt-btn {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 84, 214, 0.4);
+    color: var(--magenta);
+    background: rgba(255, 84, 214, 0.08);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.delete-prompt-btn:hover {
+    transform: translateY(-1px) scale(1.05);
+    background: rgba(255, 84, 214, 0.18);
+}
+
+/* ========== PROMPT PACK ========== */
+.prompt-pack {
+    margin-top: 1.4rem;
+    padding: 1.2rem;
+    border: 1px solid rgba(125, 148, 255, 0.22);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.prompt-pack-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.prompt-pack-head h3 {
+    font-size: 1.05rem;
+}
+
+.prompt-pack-head p {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.prompt-pack-actions {
+    display: flex;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.pack-btn {
+    min-height: 2.4rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.pack-btn:hover {
+    transform: translateY(-1px);
+    border-color: rgba(100, 109, 255, 0.6);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.pack-btn-primary {
+    background: linear-gradient(135deg, #4c6cff, #b744ff);
+    border: 0;
+}
+
+.pack-btn-primary:hover {
+    background: linear-gradient(135deg, #5b78ff, #c455ff);
+}
+
+.prompt-pack-pre {
+    margin-top: 1rem;
+    max-height: 22rem;
+    overflow: auto;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(3, 8, 20, 0.75);
+    color: var(--muted);
+    font-family: 'Space Grotesk', ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ========== ADD PROMPT ========== */
+.prompt-add {
+    margin-top: 1.4rem;
+    padding: 1.2rem;
+    border: 1px dashed rgba(125, 148, 255, 0.4);
+    border-radius: 18px;
+    background: rgba(10, 16, 34, 0.5);
+}
+
+.prompt-add h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.9rem;
+}
+
+#prompt-add-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+}
+
+#prompt-add-form label {
+    display: grid;
+    gap: 0.35rem;
+}
+
+#prompt-add-form label span {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+#prompt-add-form input,
+#prompt-add-form textarea {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+    font: inherit;
+    resize: vertical;
+}
+
+#prompt-add-form input:focus,
+#prompt-add-form textarea:focus {
+    outline: none;
+    border-color: var(--line-bright);
+}
+
+.prompt-textarea-label {
+    grid-column: 1 / -1;
+}
+
+#prompt-add-form .pack-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-width: 9rem;
+}
+
+/* ========== COURSES ========== */
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.course-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.2rem;
+    border: 1px solid rgba(125, 148, 255, 0.22);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.course-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(100, 109, 255, 0.6);
+    box-shadow: 0 24px 60px rgba(78, 75, 255, 0.18);
+}
+
+.course-card h3 {
+    font-size: 1rem;
+}
+
+.course-meta {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.course-level {
+    align-self: flex-start;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--magenta);
+    background: rgba(255, 84, 214, 0.1);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.course-card .result-link {
+    margin-top: auto;
+}
+
+/* ========== WORKFLOWS ========== */
+.workflow-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.workflow-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.2rem;
+    border: 1px solid rgba(125, 148, 255, 0.22);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.workflow-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(100, 109, 255, 0.6);
+    box-shadow: 0 24px 60px rgba(78, 75, 255, 0.18);
+}
+
+.workflow-card h3 {
+    font-size: 1rem;
+}
+
+.workflow-card p {
+    flex: 1;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.workflow-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.workflow-tools span {
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgba(125, 148, 255, 0.3);
+    color: #fff;
+    background: rgba(125, 148, 255, 0.1);
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+/* ========== FAVORITES ========== */
+.favorites-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.favorites-grid .tool-list-item {
+    min-height: 4.2rem;
+    padding: 0.95rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    color: inherit;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(125, 148, 255, 0.22);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.favorites-grid .tool-list-item:hover {
+    transform: translateY(-4px);
+    border-color: rgba(100, 109, 255, 0.6);
+    box-shadow: 0 24px 60px rgba(78, 75, 255, 0.18);
+}
+
 @media (max-width: 1320px) {
     .dashboard-hero {
         grid-template-columns: 1fr;
@@ -1486,6 +1965,16 @@ input {
 
     .right-rail {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .prompt-grid,
+    .course-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .workflow-grid,
+    .favorites-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -1629,6 +2118,37 @@ input {
 
     .crown {
         display: none;
+    }
+
+    .prompt-grid,
+    .course-grid,
+    .workflow-grid,
+    .favorites-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #prompt-add-form {
+        grid-template-columns: 1fr;
+    }
+
+    .prompt-textarea-label {
+        grid-column: auto;
+    }
+
+    .prompt-pack-head {
+        flex-direction: column;
+    }
+
+    .prompt-pack-actions {
+        width: 100%;
+    }
+
+    .prompt-pack-actions .pack-btn {
+        flex: 1;
+    }
+
+    .compare-controls {
+        flex-direction: column;
     }
 }
 

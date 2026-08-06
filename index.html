@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20260727-3">
+    <link rel="stylesheet" href="style.css?v=20260806-2">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -83,7 +83,7 @@
         <section id="home" class="hero dashboard-hero">
             <div class="hero-content">
                 <h1 class="fade-in">Discover The Best<br><span>AI Tools</span> In One Place</h1>
-                <p>3,500+ AI tools across 150+ categories.<br>Find the perfect AI tool for your needs.</p>
+                <p id="hero-stats-text" class="hero-stats-text">Discovering the top AI tools across every category.</p>
                 <div class="hero-search-panel">
                     <input type="text" placeholder="I need an AI tool for..." aria-label="Search AI tools">
                     <button class="search-btn">Search</button>
@@ -96,10 +96,10 @@
                     <button>Chatbot</button>
                 </div>
                 <div class="stat-grid">
-                    <article><span>✣</span><strong>3,500+</strong><small>AI Tools</small></article>
-                    <article><span>▣</span><strong>150+</strong><small>Categories</small></article>
-                    <article><span>♟</span><strong>50K+</strong><small>Users</small></article>
-                    <article><span>⬡</span><strong>Daily</strong><small>Updates</small></article>
+                    <article><span>✣</span><strong data-stat="tools">0+</strong><small>AI Tools</small></article>
+                    <article><span>▣</span><strong data-stat="categories">0+</strong><small>Categories</small></article>
+                    <article><span>♟</span><strong data-stat="tools-new">0</strong><small>New Additions</small></article>
+                    <article><span>⬡</span><strong>Weekly</strong><small>Updates</small></article>
                 </div>
             </div>
             <div class="hero-orbit" aria-hidden="true">
@@ -135,12 +135,12 @@
                         <a href="#top-tools">View All →</a>
                     </div>
                     <div class="release-row">
-                        <article class="release-card"><span class="badge">NEW</span><b>◎</b><h3>GPT-5.5</h3><p>OpenAI</p><small>May 15, 2025</small></article>
-                        <article class="release-card"><span class="badge">NEW</span><b>✦</b><h3>Gemini 3</h3><p>Google</p><small>May 14, 2025</small></article>
-                        <article class="release-card"><span class="badge">NEW</span><b>AI</b><h3>Claude 5</h3><p>Anthropic</p><small>May 13, 2025</small></article>
-                        <article class="release-card"><span class="badge">NEW</span><b>◉</b><h3>Veo 3.1</h3><p>Google DeepMind</p><small>May 12, 2025</small></article>
-                        <article class="release-card"><span class="badge">NEW</span><b>◿</b><h3>Midjourney V8</h3><p>Midjourney</p><small>May 10, 2025</small></article>
-                        <article class="release-card"><span class="badge">NEW</span><b>𝕏</b><h3>Grok 5</h3><p>xAI</p><small>May 9, 2025</small></article>
+                        <article class="release-card"><span class="badge">NEW</span><b>◎</b><h3>GPT-5.5</h3><p>OpenAI</p><small>Aug 4, 2026</small></article>
+                        <article class="release-card"><span class="badge">NEW</span><b>✦</b><h3>Gemini 3</h3><p>Google</p><small>Aug 2, 2026</small></article>
+                        <article class="release-card"><span class="badge">NEW</span><b>AI</b><h3>Claude 5</h3><p>Anthropic</p><small>Jul 30, 2026</small></article>
+                        <article class="release-card"><span class="badge">NEW</span><b>◉</b><h3>Veo 3.1</h3><p>Google DeepMind</p><small>Jul 28, 2026</small></article>
+                        <article class="release-card"><span class="badge">NEW</span><b>◿</b><h3>Midjourney V8</h3><p>Midjourney</p><small>Jul 25, 2026</small></article>
+                        <article class="release-card"><span class="badge">NEW</span><b>𝕏</b><h3>Grok 5</h3><p>xAI</p><small>Jul 22, 2026</small></article>
                     </div>
                 </section>
 
@@ -161,7 +161,7 @@
 
                 <section id="top-tools" class="panel-section">
                     <div class="section-heading">
-                        <h2>⭐ Top 100 AI Tools</h2>
+                        <h2>⭐ Top AI Tools</h2>
                         <div class="filter-tabs">
                             <button class="active">All</button>
                             <button>Free</button>
@@ -269,6 +269,103 @@
             </aside>
         </div>
 
+        <section id="compare" class="panel-section compare-section">
+            <div class="section-heading">
+                <h2>⇄ Compare AI Tools</h2>
+                <a href="#top-tools">Back to tools →</a>
+            </div>
+            <p class="section-intro">Pick up to three tools and compare them side by side.</p>
+            <div class="compare-controls">
+                <label class="compare-select">
+                    <span>Tool 1</span>
+                    <select id="compare-a" aria-label="Select first tool"></select>
+                </label>
+                <label class="compare-select">
+                    <span>Tool 2</span>
+                    <select id="compare-b" aria-label="Select second tool"></select>
+                </label>
+                <label class="compare-select">
+                    <span>Tool 3</span>
+                    <select id="compare-c" aria-label="Select third tool"></select>
+                </label>
+            </div>
+            <div class="compare-table-wrap">
+                <table class="compare-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="prompts" class="panel-section prompts-section">
+            <div class="section-heading">
+                <h2>✎ Prompt Library</h2>
+                <a href="#top-tools">View all tools →</a>
+            </div>
+            <p class="section-intro">Copy-and-paste prompts to get better results from any AI model.</p>
+            <div class="prompt-grid" id="prompt-grid"></div>
+
+            <div class="prompt-pack">
+                <div class="prompt-pack-head">
+                    <div>
+                        <h3>📦 Prompt Pack — Skill Development</h3>
+                        <p>A ready-made Markdown bundle of powerful prompts. Copy the whole pack or download it as a .md file.</p>
+                    </div>
+                    <div class="prompt-pack-actions">
+                        <button class="pack-btn" id="copy-pack-btn" type="button">Copy pack</button>
+                        <button class="pack-btn" id="download-pack-btn" type="button">Download .md</button>
+                    </div>
+                </div>
+                <pre class="prompt-pack-pre" id="prompt-pack-pre"></pre>
+            </div>
+
+            <div class="prompt-add">
+                <h3>✚ Add your own prompt</h3>
+                <form id="prompt-add-form">
+                    <label>
+                        <span>Title</span>
+                        <input type="text" id="prompt-title" placeholder="e.g. Resume Optimizer" maxlength="60" required>
+                    </label>
+                    <label>
+                        <span>Category</span>
+                        <input type="text" id="prompt-tag" placeholder="e.g. Career" maxlength="24" required>
+                    </label>
+                    <label class="prompt-textarea-label">
+                        <span>Prompt</span>
+                        <textarea id="prompt-body" rows="3" placeholder="Write the prompt you want to save..." maxlength="2000" required></textarea>
+                    </label>
+                    <button class="pack-btn pack-btn-primary" type="submit">Save prompt</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="courses" class="panel-section courses-section">
+            <div class="section-heading">
+                <h2>◇ AI Courses</h2>
+                <a href="#top-tools">View all tools →</a>
+            </div>
+            <p class="section-intro">Hand-picked courses to level up your AI skills.</p>
+            <div class="course-grid" id="course-grid"></div>
+        </section>
+
+        <section id="workflows" class="panel-section workflows-section">
+            <div class="section-heading">
+                <h2>⌘ Workflows</h2>
+                <a href="#top-tools">View all tools →</a>
+            </div>
+            <p class="section-intro">Battle-tested stacks for common AI use cases.</p>
+            <div class="workflow-grid" id="workflow-grid"></div>
+        </section>
+
+        <section id="favorites" class="panel-section favorites-section">
+            <div class="section-heading">
+                <h2>♡ Your Favorites</h2>
+                <a href="#top-tools">Browse tools →</a>
+            </div>
+            <p class="section-intro" id="favorites-empty">No favorites yet. Tap the ♡ on any tool to save it here.</p>
+            <div class="favorites-grid" id="favorites-grid"></div>
+        </section>
+
         <section id="about" class="about-band">
             <h2>About AI Tool Kit</h2>
             <p>AI Tool Kit is your curated command center for finding, comparing, and launching the right AI apps for creative, coding, research, and business workflows.</p>
@@ -290,6 +387,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=20260727-2"></script>
+    <script src="script.js?v=20260806-2"></script>
 </body>
 </html>
