@@ -2168,3 +2168,69 @@ input {
         display: none;
     }
 }
+
+
+/* ========== INTERACTIVE AI ECOSYSTEM ========== */
+.ecosystem-section { scroll-margin-top: 5rem; }
+.ecosystem-hero {
+    position: relative; display:flex; align-items:center; justify-content:space-between; gap:2rem;
+    overflow:hidden; padding:clamp(1.4rem,3vw,2.4rem); margin-bottom:1.15rem;
+    border:1px solid rgba(91,135,255,.28); border-radius:24px;
+    background: radial-gradient(circle at 88% 25%,rgba(53,247,255,.17),transparent 13rem),
+                radial-gradient(circle at 68% 100%,rgba(151,91,255,.20),transparent 20rem),
+                linear-gradient(125deg,rgba(19,31,65,.96),rgba(8,15,34,.94));
+    box-shadow:0 22px 70px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.ecosystem-kicker { display:inline-block; margin-bottom:.65rem; color:var(--cyan); font-size:.72rem; font-weight:800; letter-spacing:.16em; }
+.ecosystem-hero h2 { max-width:48rem; font-size:clamp(1.65rem,3.5vw,2.7rem); line-height:1.08; letter-spacing:-.045em; }
+.ecosystem-hero h2 span { color:#79a7ff; }
+.ecosystem-hero p { max-width:44rem; margin-top:.8rem; color:var(--muted); line-height:1.65; font-size:.94rem; }
+.ecosystem-hero-mark { flex:0 0 7.5rem; width:7.5rem; height:7.5rem; display:grid; place-items:center; position:relative; border-radius:28px; border:1px solid rgba(53,247,255,.4); background:linear-gradient(145deg,rgba(53,247,255,.17),rgba(151,91,255,.20)); box-shadow:0 0 42px rgba(53,247,255,.12),inset 0 1px 0 rgba(255,255,255,.22); transform:rotate(5deg); }
+.ecosystem-hero-mark span { position:absolute; font-size:5.8rem; color:rgba(118,160,255,.30); animation:ecosystem-spin 24s linear infinite; }
+.ecosystem-hero-mark b { z-index:1; font-size:2rem; letter-spacing:-.08em; text-shadow:0 0 24px rgba(53,247,255,.7); }
+@keyframes ecosystem-spin { to { transform:rotate(360deg); } }
+.ecosystem-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:1rem 0 1.1rem; }
+.ecosystem-search { display:flex; align-items:center; gap:.65rem; width:min(100%,27rem); min-height:2.9rem; padding:0 .95rem; border:1px solid var(--line); border-radius:12px; background:rgba(10,16,34,.76); color:var(--cyan); }
+.ecosystem-search input { width:100%; border:0; outline:0; color:var(--text); background:transparent; font:inherit; font-size:.88rem; }
+.ecosystem-search input:focus { outline:0; }
+.ecosystem-total { color:var(--muted); font-size:.78rem; text-align:right; }
+.ecosystem-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; align-items:start; perspective:1100px; }
+.ecosystem-card { --eco:#4f7cff; position:relative; overflow:hidden; min-width:0; border:1px solid color-mix(in srgb,var(--eco) 35%,transparent); border-radius:17px; background:linear-gradient(145deg,rgba(22,31,59,.92),rgba(8,14,30,.94)); box-shadow:0 12px 34px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.07); transform:translateY(18px) rotateX(4deg); opacity:0; animation:eco-enter .55s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:var(--delay,0ms); transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease; }
+.ecosystem-card::before { content:''; position:absolute; inset:0 auto 0 0; width:3px; background:var(--eco); box-shadow:0 0 18px var(--eco); opacity:.9; }
+.ecosystem-card:hover { transform:translateY(-5px) rotateX(0) scale(1.008); border-color:var(--eco); box-shadow:0 20px 42px color-mix(in srgb,var(--eco) 14%,transparent),inset 0 1px 0 rgba(255,255,255,.12); }
+@keyframes eco-enter { to { opacity:1; transform:translateY(0) rotateX(0); } }
+.ecosystem-card-head { width:100%; display:flex; align-items:center; gap:.85rem; padding:1rem 1.05rem; border:0; color:inherit; text-align:left; background:transparent; cursor:pointer; }
+.ecosystem-icon { flex:0 0 2.75rem; width:2.75rem; height:2.75rem; display:grid; place-items:center; border-radius:12px; color:var(--eco); background:color-mix(in srgb,var(--eco) 14%,transparent); border:1px solid color-mix(in srgb,var(--eco) 30%,transparent); font-size:1.35rem; font-weight:800; box-shadow:inset 0 1px 0 rgba(255,255,255,.09); }
+.ecosystem-title { min-width:0; flex:1; }
+.ecosystem-title strong { display:block; font-size:1rem; line-height:1.25; }
+.ecosystem-title small { display:block; margin-top:.22rem; color:var(--muted); font-size:.74rem; }
+.ecosystem-count { color:var(--muted); font-size:.72rem; white-space:nowrap; }
+.ecosystem-chevron { color:var(--eco); font-size:1.2rem; transition:transform .25s ease; }
+.ecosystem-card.is-open .ecosystem-chevron { transform:rotate(180deg); }
+.ecosystem-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; padding:0 1rem 1rem 4.65rem; }
+.ecosystem-tool { min-width:0; padding:.62rem .7rem; border:1px solid rgba(139,161,255,.15); border-radius:10px; background:rgba(255,255,255,.035); transition:background .2s ease,border-color .2s ease,transform .2s ease; }
+.ecosystem-tool:hover { transform:translateY(-2px); background:rgba(255,255,255,.08); border-color:color-mix(in srgb,var(--eco) 48%,transparent); }
+.ecosystem-tool strong { display:block; overflow:hidden; color:#f7f8ff; font-size:.82rem; text-overflow:ellipsis; white-space:nowrap; }
+.ecosystem-tool small { display:block; margin-top:.18rem; color:var(--muted); font-size:.69rem; line-height:1.35; }
+.ecosystem-tool a { color:inherit; text-decoration:none; }
+.ecosystem-tool a:hover strong { color:var(--cyan); }
+.ecosystem-empty { grid-column:1/-1; padding:2rem; text-align:center; border:1px dashed var(--line); border-radius:15px; color:var(--muted); }
+.ecosystem-footnote { margin-top:1rem; color:var(--faint); font-size:.75rem; line-height:1.5; }
+@media (max-width:900px) { .ecosystem-grid { grid-template-columns:1fr; } }
+@media (max-width:600px) {
+ .ecosystem-hero { padding:1.2rem; gap:.5rem; }
+ .ecosystem-hero-mark { flex-basis:4.5rem; width:4.5rem; height:4.5rem; border-radius:17px; }
+ .ecosystem-hero-mark span { font-size:3.8rem; }
+ .ecosystem-hero-mark b { font-size:1.35rem; }
+ .ecosystem-toolbar { align-items:stretch; flex-direction:column; }
+ .ecosystem-search { width:100%; }
+ .ecosystem-total { text-align:left; }
+ .ecosystem-card-head { padding:.85rem; gap:.65rem; }
+ .ecosystem-icon { flex-basis:2.4rem; width:2.4rem; height:2.4rem; }
+ .ecosystem-tools { padding:0 .85rem .85rem .85rem; }
+ .ecosystem-title strong { font-size:.93rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .ecosystem-hero-mark span { animation:none; }
+ .ecosystem-card { animation:none; opacity:1; transform:none; transition:none; }
+}
