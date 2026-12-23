@@ -631,38 +631,7 @@ document.head.appendChild(style);
 
 // ========== PARTICLE SYSTEM ==========
 function createParticles() {
-    const hero = document.querySelector('.hero');
-    if (!hero) return;
-    
-    const particleCount = 10;
-    
-    for (let i = 0; i < particleCount; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
-        particle.style.cssText = `
-            position: absolute;
-            width: ${Math.random() * 3 + 1}px;
-            height: ${Math.random() * 3 + 1}px;
-            background: radial-gradient(circle, rgba(0, 255, 255, 0.6), transparent);
-            border-radius: 50%;
-            left: ${Math.random() * 100}%;
-            top: ${Math.random() * 100}%;
-            animation: float ${Math.random() * 15 + 15}s linear infinite;
-            opacity: ${Math.random() * 0.3 + 0.1};
-            pointer-events: none;
-        `;
-        hero.appendChild(particle);
-    }
-    
-    // Add subtle float animation
-    const particleStyle = document.createElement('style');
-    particleStyle.textContent = `
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0); }
-            50% { transform: translate(5px, -10px); }
-        }
-    `;
-    document.head.appendChild(particleStyle);
+    // Intentionally disabled: keep the homepage calm and lightweight.
 }
 
 // ========== SEARCH FUNCTIONALITY ==========
@@ -1455,14 +1424,7 @@ console.log('%cWant to contribute? Visit github.com/yourrepo', 'color: #ffff00; 
 
 // ========== PREMIUM MOTION SYSTEM ==========
 function setupPremiumMotionSystem() {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    setupCosmicCanvas(reducedMotion);
-    setupCursorSystem(reducedMotion);
-    setupSceneParallax(reducedMotion);
-    setupCardLightTracking(reducedMotion);
-    setupMagneticControls(reducedMotion);
-    setupClickSparks(reducedMotion);
+    // Keep only useful interaction; disable distracting parallax, cursor and particle effects.
     setupSearchPlaceholder();
 }
 
