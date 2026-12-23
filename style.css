@@ -2423,7 +2423,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #72e3
 
 
 /* TOUCH-FIRST PLANET EXPERIENCE — responsive, accessible and lightweight */
-body,button,a,input,select,textarea,[role="button] { cursor: auto; }
+body,button,a,input,select,textarea,[role="button"] { cursor: auto; }
 button,a,[role="button"],select { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 input,textarea { cursor: text; }
 .hero-orbit { overflow: visible; }
