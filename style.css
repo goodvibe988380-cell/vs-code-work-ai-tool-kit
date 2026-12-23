@@ -2585,3 +2585,102 @@ input,textarea { cursor: text; }
  .dashboard-hero::before,.dashboard-hero::after,.dashboard-hero .hero-orbit::before,.dashboard-hero .hero-orbit::after,
  .dashboard-hero .earth-system,.dashboard-hero .earth::before,.dashboard-hero .orbit-a,.dashboard-hero .orbit-b{animation:none!important}
 }
+
+
+/* =========================================================
+   DEEP-SPACE ATMOSPHERE — immersive, colourful, understated
+   Keep the existing AI Toolkit experience; remove the planet
+   centerpiece and let the cosmic environment frame the content.
+   ========================================================= */
+html,body{background:#03040c!important}
+body{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(37,55,132,.16),transparent 48rem),
+    radial-gradient(ellipse at 8% 48%,rgba(0,158,196,.10),transparent 38rem),
+    radial-gradient(ellipse at 92% 72%,rgba(154,42,190,.11),transparent 42rem),
+    #03040c!important;
+}
+body::before{
+  inset:-18%!important;z-index:-4!important;opacity:.76!important;
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(0,183,255,.16),transparent 24%),
+    radial-gradient(ellipse at 78% 20%,rgba(139,67,255,.19),transparent 28%),
+    radial-gradient(ellipse at 58% 68%,rgba(255,54,166,.13),transparent 25%),
+    radial-gradient(ellipse at 25% 82%,rgba(25,100,255,.13),transparent 27%),
+    radial-gradient(ellipse at 88% 88%,rgba(255,129,64,.08),transparent 22%);
+  filter:blur(62px)!important;animation:deepNebulaFloat 52s ease-in-out infinite alternate!important;
+}
+body::after{
+  z-index:-3!important;opacity:.34!important;
+  background-image:
+    radial-gradient(1px 1px at 7% 19%,#fff 99%,transparent),
+    radial-gradient(1.3px 1.3px at 19% 72%,#c7d9ff 99%,transparent),
+    radial-gradient(1px 1px at 35% 38%,#fff 99%,transparent),
+    radial-gradient(1.5px 1.5px at 53% 12%,#b9f3ff 99%,transparent),
+    radial-gradient(1px 1px at 71% 63%,#fff 99%,transparent),
+    radial-gradient(1.2px 1.2px at 88% 29%,#e4c7ff 99%,transparent),
+    radial-gradient(1px 1px at 94% 84%,#fff 99%,transparent)!important;
+  background-size:330px 290px,410px 370px,470px 410px,390px 340px,520px 460px,440px 380px,560px 490px!important;
+  animation:deepStarDrift 150s linear infinite!important;
+}
+@keyframes deepNebulaFloat{
+  0%{transform:translate3d(-2%,-1%,0) rotate(-3deg) scale(1)}
+  50%{transform:translate3d(1%,2%,0) rotate(2deg) scale(1.07)}
+  100%{transform:translate3d(3%,-1%,0) rotate(5deg) scale(1.12)}
+}
+@keyframes deepStarDrift{
+  to{background-position:0 700px,0 -600px,0 500px,0 -450px,0 650px,0 -550px,0 800px}
+}
+/* A broad atmospheric wash behind the hero, not a central planet or spiral graphic. */
+.dashboard-hero{
+  min-height:clamp(25rem,56vh,38rem)!important;height:auto!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border:1px solid rgba(135,155,255,.16)!important;
+  background:
+    radial-gradient(ellipse at 50% 54%,rgba(42,94,195,.18),transparent 44%),
+    radial-gradient(ellipse at 15% 30%,rgba(0,205,224,.11),transparent 38%),
+    radial-gradient(ellipse at 88% 65%,rgba(201,61,220,.14),transparent 40%),
+    linear-gradient(145deg,rgba(7,11,28,.83),rgba(5,8,20,.77))!important;
+  box-shadow:0 28px 90px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.dashboard-hero::before{
+  inset:-25%!important;z-index:1!important;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 20% 40%,rgba(0,195,255,.22),transparent 25%),
+    radial-gradient(ellipse at 76% 30%,rgba(147,73,255,.23),transparent 30%),
+    radial-gradient(ellipse at 60% 78%,rgba(255,65,174,.16),transparent 27%),
+    radial-gradient(ellipse at 42% 55%,rgba(255,146,70,.09),transparent 32%)!important;
+  filter:blur(52px)!important;animation:heroAtmosphereDrift 38s ease-in-out infinite alternate!important;
+}
+.dashboard-hero::after{
+  z-index:2!important;opacity:.55!important;
+  background:
+    radial-gradient(1px 1px at 13% 24%,#fff 99%,transparent),
+    radial-gradient(1.5px 1.5px at 82% 20%,#d9d5ff 99%,transparent),
+    radial-gradient(1px 1px at 72% 77%,#fff 99%,transparent),
+    radial-gradient(1px 1px at 25% 82%,#a8eaff 99%,transparent),
+    linear-gradient(115deg,transparent 20%,rgba(255,255,255,.025) 48%,transparent 68%)!important;
+  background-size:270px 230px,340px 290px,390px 330px,310px 270px,100% 100%!important;
+  animation:heroStarFloat 115s linear infinite!important;
+}
+@keyframes heroAtmosphereDrift{from{transform:translate3d(-2%,-1%,0) scale(.96)}to{transform:translate3d(3%,2%,0) scale(1.09)}}
+@keyframes heroStarFloat{to{background-position:270px 230px,-340px 290px,390px -330px,-310px 270px,0 0}}
+.dashboard-hero .hero-content{
+  position:relative!important;z-index:5!important;top:auto!important;left:auto!important;
+  translate:none!important;width:min(900px,94%)!important;padding:2.5rem 1rem!important;
+  text-align:center!important;pointer-events:auto;
+}
+.dashboard-hero .hero-content h1{font-size:clamp(2.2rem,4.8vw,4.2rem)!important}
+.dashboard-hero .hero-stats-text{max-width:650px;margin:.9rem auto 0!important}
+.dashboard-hero .stat-grid{justify-content:center;margin:1.35rem auto 0!important}
+.dashboard-hero .hero-orbit{display:none!important}
+@media(max-width:760px){
+  .dashboard-hero{min-height:27rem!important;height:auto!important;padding:2rem 0!important}
+  .dashboard-hero .hero-content{padding:1.5rem .7rem!important}
+  .dashboard-hero .hero-content h1{font-size:clamp(2rem,9vw,2.8rem)!important}
+  .dashboard-hero .stat-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.4rem!important}
+  .dashboard-hero .stat-grid article{min-width:0!important;padding:.55rem .4rem!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body::before,body::after,.dashboard-hero::before,.dashboard-hero::after{animation:none!important}
+}
