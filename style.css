@@ -2420,3 +2420,42 @@ body::after{position:fixed;inset:0;z-index:-1;pointer-events:none;content:"";opa
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #72e3f5;outline-offset:3px}
 @media(max-width:760px){.dashboard-hero{min-height:0}.hero-orbit{opacity:.25}body::before{opacity:.42}}
 @media(prefers-reduced-motion:reduce){body::before,body::after,.dashboard-hero::before,.dashboard-hero::after,.earth-system{animation:none!important}}
+
+
+/* TOUCH-FIRST PLANET EXPERIENCE — responsive, accessible and lightweight */
+body,button,a,input,select,textarea,[role="button] { cursor: auto; }
+button,a,[role="button"],select { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+input,textarea { cursor: text; }
+.hero-orbit { overflow: visible; }
+.earth-system { width: min(47rem, 56vw); filter: drop-shadow(0 24px 60px rgba(49,116,255,.14)); }
+.earth {
+  inset: 17%;
+  box-shadow: inset -48px -32px 76px rgba(0,0,0,.78),inset 28px 20px 60px rgba(255,255,255,.15),0 0 48px rgba(34,246,255,.62),0 0 145px rgba(80,80,255,.42),0 0 230px rgba(216,60,255,.14);
+}
+.orbit { border-width: 1.5px; }
+.orbit-a { animation: planetOrbitGlow 10s ease-in-out infinite alternate; }
+.orbit-b { animation: planetOrbitGlow 13s ease-in-out infinite alternate-reverse; }
+@keyframes planetOrbitGlow { from { opacity:.48; filter:brightness(.85); } to { opacity:1; filter:brightness(1.5); } }
+.hero-orbit::before {
+  content:"";position:absolute;width:min(43rem,52vw);aspect-ratio:1;left:54%;top:45%;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,189,248,.12),rgba(139,92,246,.08) 42%,transparent 70%);
+  filter:blur(18px);animation:planetAura 7s ease-in-out infinite alternate;
+}
+@keyframes planetAura { from { opacity:.48;transform:scale(.94); } to { opacity:.95;transform:scale(1.07); } }
+@media (max-width:900px) {
+  .hero-orbit { inset:0;opacity:.92; }
+  .earth-system { width:min(34rem,66vw);left:66%;top:48%; }
+  .hero-content { position:relative;z-index:3; }
+}
+@media (max-width:640px) {
+  .hero-orbit { inset:auto -2rem -1rem 0;height:19rem;opacity:.72; }
+  .earth-system { width:min(27rem,88vw);left:68%;top:50%; }
+  .hero-orbit::before { width:min(25rem,82vw);left:68%;top:50%; }
+  .hero { min-height:38rem;padding-bottom:17rem;overflow:hidden; }
+  .hero-content { max-width:100%; }
+  .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .earth { inset:18%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .earth-system,.earth::before,.earth-clouds,.satellite-a,.satellite-b,.orbit-a,.orbit-b,.hero-orbit::before { animation:none !important; }
+}
